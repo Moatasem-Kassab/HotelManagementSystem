@@ -1,0 +1,94 @@
+@model IEnumerable<HotelBookingManagement.Models.Booking>
+@{
+    ViewData["Title"] = "Bookings";
+    var guests = ViewBag.GuestOptions as IEnumerable<SelectListItem>;
+    var rooms = ViewBag.RoomOptions as IEnumerable<SelectListItem>;
+}
+
+<div class="card p-4 shadow mb-4">
+    <h3 class="mb-3">Create New Booking</h3>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <select name="GuestId" class="form-control">
+                    <option value="">Select Guest</option>
+                    @if (guests != null)
+                    {
+                        foreach (var g in guests)
+                        {
+                            <option value="@g.Value">@g.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="RoomId" class="form-control">
+                    <option value="">Select Room</option>
+                    @if (rooms != null)
+                    {
+                        foreach (var r in rooms)
+                        {
+                            <option value="@r.Value">@r.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="CheckIn" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="CheckOut" class="form-control" />
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary w-100">Book</button>
+            </div>
+        </div>
+        @Html.AntiForgeryToken()
+    </form>
+</div>
+
+<div class="card p-4 shadow">
+    <h3>Bookings List</h3>
+
+    <table class="table table-bordered table-striped mt-3 text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Guest</th>
+                <th>Room</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Status</th>
+                <th style="width:240px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="bookingTable">
+        @foreach (var booking in Model)
+        {
+            <tr>
+                <td>@booking.Guest?.Name</td>
+                <td>@booking.Room?.Number (@booking.Room?.Type)</td>
+                <td>@booking.CheckIn.ToString("yyyy-MM-dd")</td>
+                <td>@booking.CheckOut.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <span class="badge bg-@(booking.Status == "Confirmed" ? "success" : booking.Status == "Completed" ? "primary" : "danger")">
+                        @booking.Status
+                    </span>
+                </td>
+                <td class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@booking.Id">Edit</a>
+                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@booking.Id">Delete</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Receipt" asp-route-id="@booking.Id">Receipt</a>
+                    @if (booking.RoomId != 0)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-action="RoomHistory" asp-route-roomId="@booking.RoomId">Room History</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+

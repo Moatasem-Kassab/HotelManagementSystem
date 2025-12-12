@@ -1,0 +1,38 @@
+@model IEnumerable<HotelBookingManagement.Models.Booking>
+@{
+    var room = ViewBag.Room as HotelBookingManagement.Models.Room;
+    ViewData["Title"] = "Room History";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Room @room?.Number History</h2>
+        <p class="text-muted mb-0">Type: @room?.Type, Price: @room?.Price.ToString("C")</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="RoomHistoryPdf" asp-route-roomId="@room?.Id">Export PDF</a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Guest</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var booking in Model)
+    {
+        <tr>
+            <td>@booking.Guest?.Name</td>
+            <td>@booking.CheckIn:yyyy-MM-dd</td>
+            <td>@booking.CheckOut:yyyy-MM-dd</td>
+            <td>@booking.Status</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Back</a>
+

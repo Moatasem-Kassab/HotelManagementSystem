@@ -1,0 +1,50 @@
+@model IEnumerable<HotelBookingManagement.Models.Guest>
+@{
+    ViewData["Title"] = "Guests";
+}
+
+<div class="card p-4 shadow mb-4">
+    <h3 class="mb-3">Add New Guest</h3>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <input name="Name" class="form-control" placeholder="Guest Name" />
+            </div>
+            <div class="col-md-4">
+                <input name="ContactInfo" class="form-control" placeholder="Contact Information" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Add</button>
+            </div>
+        </div>
+        @Html.AntiForgeryToken()
+    </form>
+</div>
+
+<div class="card p-4 shadow">
+    <h3>Guests List</h3>
+    <table class="table table-bordered table-striped mt-3 text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Contact Information</th>
+                <th style="width:160px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="guestTable">
+        @foreach (var guest in Model)
+        {
+            <tr>
+                <td>@guest.Name</td>
+                <td>@guest.ContactInfo</td>
+                <td>
+                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@guest.Id">Edit</a>
+                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@guest.Id">Delete</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
